@@ -22,13 +22,16 @@ function start() {
   window[disabled] = false
   window.dataLayer = window.dataLayer || []
   tag('consent', 'default', { ...noAds, analytics_storage: 'granted' })
-  tag('js', new Date())
   let source = ''
   try { source = new URL(document.referrer).origin + '/' } catch { /* Direct visit */ }
-  tag('config', id, {
-    send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
-    page_referrer: source, page_location: location.origin + '/', cookie_domain: location.hostname
+  tag('set', {
+    allow_google_signals: false, allow_ad_personalization_signals: false,
+    page_referrer: source, cookie_domain: location.hostname
   })
+}
+function loadTag() {
+  tag('js', new Date())
+  tag('config', id)
   const script = document.createElement('script')
   script.async = true
   script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id
@@ -54,7 +57,9 @@ function view(project) {
   const context = { page_title: document.title, page_location: url }
   if (lastPage) context.page_referrer = lastPage
   tag('set', context)
-  tag('event', 'page_view', { ...context, send_to: id })
+  // Config sends the initial view. Only subsequent hash routes need an event.
+  if (!lastPage) loadTag()
+  else tag('event', 'page_view', { ...context, send_to: id })
   if (project) tag('event', 'project_view', { project_id: project.id, project_name: project.title, send_to: id })
   lastPage = url
 }
