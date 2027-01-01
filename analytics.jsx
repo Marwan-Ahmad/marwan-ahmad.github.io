@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 
 // A public web stream identifier, never an account password or API secret.
 // Keep enhanced measurement's history tracking off: this site uses hash routes.
-const id = import.meta.env.VITE_GA4_ID || ''
+const id = import.meta.env.VITE_GA4_ID || 'G-0WFT0WB680'
 const ready = /^G-[A-Z0-9]+$/.test(id) && location.hostname === 'marwan-ahmad.github.io'
 const preference = 'portfolio-analytics-v1'
 const disabled = 'ga-disable-' + id
